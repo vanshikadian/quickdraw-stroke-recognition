@@ -1,5 +1,7 @@
 # When Does It Start Looking Like a Cat?
 
+[Open the Quick, Draw! app](https://quickdraw-stroke-recognition.streamlit.app/)
+
 CMSE 830 final project. Can a model that uses PCA recognize a sketch as early as a model that sees all 784 pixels?
 
 This is meant for students learning image classification. The app lets you watch a real Quick, Draw! sketch get drawn stroke by stroke, make your own guess, and compare it with two models: the same 5-nearest-neighbor classifier on raw pixels and on PCA features. Both are tested after 1 to 8 strokes and on the finished sketch.
