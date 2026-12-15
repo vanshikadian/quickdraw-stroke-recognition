@@ -69,6 +69,17 @@ st.write(
     "For students learning image classification. After only a few strokes, can a nearest-neighbor model "
     "on PCA features recognize a sketch as well as the same model on all 784 pixels?"
 )
+with st.expander("New here? How this works"):
+    st.markdown(
+        "- Sketch replay: move the slider to add strokes one at a time and guess the animal. "
+        "Both models' answers show up after you guess.\n"
+        "- Raw pixels: the sketch is a 28 x 28 image (784 pixels). The model finds the 5 training "
+        "sketches whose pixels are closest and goes with the majority vote.\n"
+        "- PCA: same 5-sketch vote, but each image is first shrunk to 50 numbers that capture the "
+        "most common ways the training sketches differ. Turn on \"Show what the PCA model sees\" to see "
+        "the sketch rebuilt from those 50 numbers.\n"
+        "- The other tabs show the data, how accurate each model was at each stroke, and where they went wrong."
+    )
 
 if not (RESULTS / "test_predictions.csv").exists():
     st.error("Run `python experiment.py` first.")
@@ -107,7 +118,9 @@ with tab1:
         if shown == len(strokes):
             stages.append("Finished")
 
-        if st.session_state.guess is not None:
+        if st.session_state.guess is None:
+            st.caption("The models' guesses appear once you pick yours.")
+        else:
             if not stages:
                 st.info("The models only have guesses for 1-8 strokes and the finished sketch.")
             for stage in stages:
@@ -186,7 +199,10 @@ with tab3:
         "PCA minus raw": t["pca_minus_raw_pp"].map("{:+.1f}".format),
         "95% interval": [f"{lo:+.1f} to {hi:+.1f}" for lo, hi in zip(t["ci_low_pp"], t["ci_high_pp"])],
     }))
-    st.caption("Gap in percentage points. If the interval crosses zero, either model could be ahead.")
+    st.caption(
+        "Gap in percentage points. The 95% interval comes from resampling the test sketches 2,000 times. "
+        "If it crosses zero, either model could be ahead."
+    )
 
     with st.expander("How the PCA size was chosen"):
         v = val.loc[list(VALIDATION_STAGES)].copy()
@@ -231,6 +247,16 @@ with tab3:
             "Range": [f"{lo:+.1f} to {hi:+.1f}" for lo, hi in zip(r["lowest_gap_pp"], r["highest_gap_pp"])],
         }))
         st.caption("Same method on 10 new random splits, with the PCA size picked again each time.")
+
+    with st.expander("What can't these results tell you?"):
+        st.markdown(
+            "- Only three animals, and only the first 3,000 drawings of each from Google's files, not a random sample.\n"
+            "- Dropping one-stroke drawings removed far more dogs (190) than cats (7), so the dogs here are "
+            "only the multi-stroke ones.\n"
+            "- Both models see a flat image, so the order and timing of strokes aren't used.\n"
+            "- Raw-pixel distances often tie, so a few raw-pixel guesses can change from one computer to another. "
+            "The PCA guesses don't."
+        )
 
 with tab4:
     stage = st.select_slider("Stroke budget", options=list(STAGES), value="2 strokes")
